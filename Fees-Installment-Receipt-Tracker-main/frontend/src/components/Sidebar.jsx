@@ -1,5 +1,7 @@
+import { useState, useEffect } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { api } from "../services/api";
 import {
   LayoutDashboard,
   Users,
@@ -30,6 +32,38 @@ export default function Sidebar({ mobileOpen, setMobileOpen }) {
     }
   };
 
+  const [overdueCount, setOverdueCount] = useState(0);
+
+  useEffect(() => {
+    if (currentUser && currentUser.role === "admin") {
+      const loadOverdueCount = async () => {
+        try {
+          const studentList = await api.students.getAll();
+          const today = new Date();
+          let count = 0;
+          for (const s of studentList) {
+            const fee = s.feeDetails;
+            if (!fee || Number(fee.pending_amount) <= 0) continue;
+            
+            const insts = s.installments || [];
+            const hasOverdueInst = insts.some(i => i.status === "overdue");
+            const isFeePastDue = new Date(fee.due_date) < today;
+            if (hasOverdueInst || isFeePastDue) {
+              count++;
+            }
+          }
+          setOverdueCount(count);
+        } catch (err) {
+          console.error("Failed to load overdue count in sidebar:", err);
+        }
+      };
+      loadOverdueCount();
+      
+      const interval = setInterval(loadOverdueCount, 15000);
+      return () => clearInterval(interval);
+    }
+  }, [currentUser]);
+
   if (!currentUser) return null;
 
   return (
@@ -47,15 +81,35 @@ export default function Sidebar({ mobileOpen, setMobileOpen }) {
         {currentUser.role === "admin" ? (
           <div>
             <div className="sidebar-section-title">Administration</div>
-            <ul className="sidebar-menu">
+             <ul className="sidebar-menu">
               <li>
                 <NavLink
                   to="/admin/dashboard"
                   className={({ isActive }) => `sidebar-link ${isActive ? "active" : ""}`}
                   onClick={closeMobileSidebar}
+                  style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}
                 >
-                  <LayoutDashboard />
-                  <span>Dashboard</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
+                    <LayoutDashboard />
+                    <span>Dashboard</span>
+                  </div>
+                  {overdueCount > 0 && (
+                    <span 
+                      style={{ 
+                        backgroundColor: "#E11D48", 
+                        color: "#FFFFFF", 
+                        borderRadius: "10px", 
+                        padding: "2px 6px", 
+                        fontSize: "10px", 
+                        fontWeight: "700",
+                        minWidth: "18px",
+                        textAlign: "center",
+                        lineHeight: "1"
+                      }}
+                    >
+                      {overdueCount}
+                    </span>
+                  )}
                 </NavLink>
               </li>
               <li>
@@ -111,31 +165,75 @@ export default function Sidebar({ mobileOpen, setMobileOpen }) {
               </li>
             </ul>
 
-            <button
-              onClick={() => {
-                closeMobileSidebar();
-                navigate("/admin/dashboard?logPayment=true");
-              }}
-              className="btn"
-              style={{
-                width: "100%",
-                backgroundColor: "var(--pure-surface)",
-                color: "var(--sidebar-brown)",
-                fontWeight: "700",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: "0.5rem",
-                padding: "0.625rem",
-                borderRadius: "6px",
-                marginTop: "1.5rem",
-                border: "none",
-                fontSize: "13px"
-              }}
-            >
-              <Plus size={16} />
-              <span>New Transaction</span>
-            </button>
+            <div className="sidebar-section-title" style={{ marginTop: "1.5rem" }}>Quick Actions</div>
+            <ul className="sidebar-menu">
+              <li>
+                <button
+                  onClick={() => {
+                    closeMobileSidebar();
+                    navigate("/admin/students?action=add");
+                  }}
+                  className="sidebar-link"
+                  style={{
+                    background: "none",
+                    border: "none",
+                    width: "100%",
+                    textAlign: "left",
+                    cursor: "pointer",
+                    padding: "0.6rem 1rem"
+                  }}
+                >
+                  <Plus />
+                  <span>Register Student</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => {
+                    closeMobileSidebar();
+                    navigate("/admin/dashboard?logPayment=true");
+                  }}
+                  className="sidebar-link"
+                  style={{
+                    background: "none",
+                    border: "none",
+                    width: "100%",
+                    textAlign: "left",
+                    cursor: "pointer",
+                    padding: "0.6rem 1rem"
+                  }}
+                >
+                  <CreditCard />
+                  <span>Log Payment</span>
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={async () => {
+                    closeMobileSidebar();
+                    try {
+                      const filename = `Collections_Report_${new Date().toISOString().split("T")[0]}.pdf`;
+                      await api.reports.download('collections', filename);
+                    } catch (err) {
+                      alert(`Failed to download report: ${err.message}`);
+                    }
+                  }}
+                  className="sidebar-link"
+                  style={{
+                    background: "none",
+                    border: "none",
+                    width: "100%",
+                    textAlign: "left",
+                    cursor: "pointer",
+                    padding: "0.6rem 1rem"
+                  }}
+                >
+                  <Download />
+                  <span>Download Report</span>
+                </button>
+              </li>
+            </ul>
+
           </div>
         ) : (
           <div>

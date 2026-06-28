@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { supabase } from "../../services/supabaseClient";
-import { GraduationCap, Lock, ArrowLeft, CheckCircle, AlertCircle } from "lucide-react";
+import { GraduationCap, Lock, ArrowLeft, CheckCircle, AlertCircle, Eye, EyeOff } from "lucide-react";
 
 export default function ResetPassword() {
   const { updatePassword, logout } = useAuth();
@@ -14,6 +14,8 @@ export default function ResetPassword() {
   const [successMsg, setSuccessMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [isSessionValid, setIsSessionValid] = useState(true);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   useEffect(() => {
     // Check if we have an active recovery session in Supabase Auth
@@ -166,15 +168,34 @@ export default function ResetPassword() {
                 />
                 <input
                   id="new-password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   className="form-control"
                   placeholder="At least 6 characters"
-                  style={{ paddingLeft: "36px" }}
+                  style={{ paddingLeft: "36px", paddingRight: "40px" }}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   disabled={loading}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  style={{
+                    position: "absolute",
+                    right: "12px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: 0
+                  }}
+                >
+                  {showPassword ? <EyeOff size={16} color="var(--warm-muted)" /> : <Eye size={16} color="var(--warm-muted)" />}
+                </button>
               </div>
             </div>
 
@@ -190,15 +211,34 @@ export default function ResetPassword() {
                 />
                 <input
                   id="confirm-new-password"
-                  type="password"
+                  type={showConfirmPassword ? "text" : "password"}
                   className="form-control"
                   placeholder="Repeat new password"
-                  style={{ paddingLeft: "36px" }}
+                  style={{ paddingLeft: "36px", paddingRight: "40px" }}
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
                   disabled={loading}
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  style={{
+                    position: "absolute",
+                    right: "12px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    padding: 0
+                  }}
+                >
+                  {showConfirmPassword ? <EyeOff size={16} color="var(--warm-muted)" /> : <Eye size={16} color="var(--warm-muted)" />}
+                </button>
               </div>
             </div>
 

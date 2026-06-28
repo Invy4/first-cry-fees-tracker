@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-import { GraduationCap, Lock, Mail, User, Info } from "lucide-react";
+import { GraduationCap, Lock, Mail, User, Info, Eye, EyeOff } from "lucide-react";
 
 export default function Login() {
   const { login, signup } = useAuth();
   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
 
   const [role, setRole] = useState("admin"); // 'admin' or 'parent'
   const [email, setEmail] = useState("");
@@ -232,14 +233,33 @@ export default function Login() {
               />
               <input
                 id="password-input"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 className="form-control"
                 placeholder="••••••••"
-                style={{ paddingLeft: "36px" }}
+                style={{ paddingLeft: "36px", paddingRight: "40px" }}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: "absolute",
+                  right: "12px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: 0
+                }}
+              >
+                {showPassword ? <EyeOff size={16} color="var(--warm-muted)" /> : <Eye size={16} color="var(--warm-muted)" />}
+              </button>
             </div>
           </div>
 

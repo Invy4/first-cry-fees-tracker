@@ -150,6 +150,8 @@ export default function AdminDashboard() {
             student_id: s.student_id,
             student_name: s.student_name,
             parent_name: s.parent_name,
+            parent_phone: s.parent_phone || "N/A",
+            parent_email: s.parent_email || "N/A",
             outstanding_amount: fee.pending_amount,
             due_date: oldestDueDate.toISOString().split('T')[0],
             days_overdue: daysOverdue,
@@ -493,114 +495,90 @@ ${receipts.map(r => `${r.receipt_number},${r.student_name},${r.amount_paid},${r.
             <span className="metric-label">Overdue Fees</span>
             <AlertCircle size={20} color="#E11D48" />
           </div>
-          <div className="metric-value mono-data" style={{ color: "#E11D48" }}>{Math.round(dashboardData.overdue)}</div>
+          <div className="metric-value mono-data" style={{ color: "#E11D48" }}>₹{Math.round(dashboardData.overdue).toLocaleString("en-IN")}</div>
           <div style={{ marginTop: "0.25rem" }}>
-            <span className="badge badge-overdue" style={{ fontSize: "10px", padding: "0.15rem 0.5rem" }}>
-              Overdue
+            <span className="badge badge-overdue" style={{ fontSize: "10px", padding: "0.15rem 0.5rem", textTransform: "none" }}>
+              {overdueAccounts.length} Students Overdue
             </span>
           </div>
         </div>
       </div>
-
-      {/* Overdue Accounts & Quick Actions Grid */}
-      <div className="grid-3" style={{ marginBottom: "2rem" }}>
-        {/* Overdue Accounts Table */}
-        <div className="card" style={{ gridColumn: "span 2 / span 2", padding: "1.5rem" }}>
-          <div className="card-title" style={{ borderBottom: "1px solid var(--structure-border)", paddingBottom: "0.75rem", marginBottom: "1rem" }}>
+      {/* Overdue Accounts Ledger - Full Width */}
+      <div className="card" style={{ padding: "1.5rem", marginBottom: "2rem", borderLeft: "4px solid #E11D48" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--structure-border)", paddingBottom: "0.75rem", marginBottom: "1rem" }}>
+          <div className="card-title" style={{ marginBottom: 0 }}>
             <span>Overdue Accounts Ledger</span>
           </div>
-          <div className="table-responsive">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Student Name</th>
-                  <th>Parent Name</th>
-                  <th style={{ textAlign: "right" }}>Outstanding Amount</th>
-                  <th>Due Date</th>
-                  <th style={{ textAlign: "center" }}>Days Overdue</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {overdueAccounts.length > 0 ? (
-                  overdueAccounts.map(account => (
-                    <tr 
-                      key={account.student_id} 
-                      style={{ 
-                        backgroundColor: "rgba(225, 29, 72, 0.04)",
-                        transition: "background-color 0.2s"
-                      }}
-                      className="hover-row"
-                    >
-                      <td style={{ fontWeight: "600" }}>{account.student_name}</td>
-                      <td>{account.parent_name}</td>
-                      <td className="mono-data" style={{ fontWeight: "700", textAlign: "right", color: "#E11D48" }}>
-                        ₹{account.outstanding_amount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
-                      </td>
-                      <td className="mono-data">{account.due_date}</td>
-                      <td className="mono-data" style={{ fontWeight: "700", textAlign: "center", color: "#E11D48" }}>
-                        {account.days_overdue} days
-                      </td>
-                      <td>
-                        <span className="badge badge-overdue">
-                          Overdue
-                        </span>
-                      </td>
-                    </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td colSpan="6" style={{ textAlign: "center", color: "var(--warm-muted)", padding: "2rem" }}>
-                      No overdue accounts on the roster.
+          <span className="badge badge-overdue" style={{ textTransform: "none", fontSize: "12px", padding: "0.25rem 0.75rem" }}>
+            {overdueAccounts.length} accounts require attention
+          </span>
+        </div>
+        <div className="table-responsive">
+          <table className="table">
+            <thead>
+              <tr style={{ backgroundColor: "#FAF7F0" }}>
+                <th>Student Details</th>
+                <th>Parent Details</th>
+                <th style={{ textAlign: "right" }}>Outstanding Amount</th>
+                <th>Due Date</th>
+                <th style={{ textAlign: "center" }}>Days Overdue</th>
+                <th style={{ textAlign: "right" }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {overdueAccounts.length > 0 ? (
+                overdueAccounts.map(account => (
+                  <tr 
+                    key={account.student_id} 
+                    style={{ 
+                      backgroundColor: "rgba(225, 29, 72, 0.02)",
+                      transition: "background-color 0.2s"
+                    }}
+                    className="hover-row"
+                  >
+                    <td>
+                      <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                        <span style={{ fontWeight: "700", color: "var(--academic-charcoal)" }}>{account.student_name}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div style={{ fontSize: "13px" }}>
+                        <div style={{ fontWeight: "600" }}>{account.parent_name}</div>
+                        <div style={{ color: "var(--warm-muted)", fontSize: "11px", marginTop: "0.15rem", display: "flex", gap: "0.75rem" }}>
+                          <span>📞 {account.parent_phone}</span>
+                          <span>✉️ {account.parent_email}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="mono-data" style={{ fontWeight: "700", textAlign: "right", color: "#E11D48" }}>
+                      ₹{account.outstanding_amount.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
+                    </td>
+                    <td className="mono-data" style={{ fontSize: "13px" }}>{account.due_date}</td>
+                    <td style={{ textAlign: "center" }}>
+                      <span className="badge badge-overdue" style={{ textTransform: "none", padding: "0.15rem 0.5rem", fontSize: "11px" }}>
+                        {account.days_overdue} days late
+                      </span>
+                    </td>
+                    <td style={{ textAlign: "right" }}>
+                      <button
+                        onClick={() => navigate(`/admin/students/${account.student_id}`)}
+                        className="btn btn-secondary"
+                        style={{ padding: "0.25rem 0.75rem", fontSize: "12px", height: "auto" }}
+                      >
+                        View Profile
+                      </button>
                     </td>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Quick Actions Card */}
-        <div className="card" style={{ display: "flex", flexDirection: "column", padding: "1.5rem" }}>
-          <div className="card-title" style={{ borderBottom: "1px solid var(--structure-border)", paddingBottom: "0.75rem", marginBottom: "1rem" }}>
-            <span>Quick Actions</span>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: "1rem", justifyContent: "center", flex: 1 }}>
-            <button
-              onClick={() => navigate("/admin/students?action=add")}
-              className="btn btn-primary"
-              style={{ width: "100%", padding: "0.85rem", justifyContent: "center", gap: "0.75rem", fontSize: "13px" }}
-            >
-              <UserPlus size={18} />
-              <span>Register New Student</span>
-            </button>
-            <button
-              onClick={() => setShowLogModal(true)}
-              className="btn btn-secondary"
-              style={{ width: "100%", padding: "0.85rem", justifyContent: "center", gap: "0.75rem", fontSize: "13px", border: "1.5px solid var(--sidebar-brown)" }}
-            >
-              <Banknote size={18} />
-              <span>Log Installment Payment</span>
-            </button>
-            <button
-              onClick={handleExportPDF}
-              className="btn btn-secondary"
-              style={{ width: "100%", padding: "0.85rem", justifyContent: "center", gap: "0.75rem", fontSize: "13px", border: "1.5px solid var(--sidebar-brown)", display: "flex", alignItems: "center" }}
-              disabled={downloadingStatement}
-            >
-              {downloadingStatement ? (
-                <>
-                  <div style={{ width: "16px", height: "16px", border: "2px solid #ccc", borderTopColor: "#333", borderRadius: "50%", animation: "spin 1s linear infinite" }} />
-                  <span>Generating Statement...</span>
-                </>
+                ))
               ) : (
-                <>
-                  <Download size={18} />
-                  <span>Download PDF Statement</span>
-                </>
+                <tr>
+                  <td colSpan="6" style={{ textAlign: "center", color: "var(--warm-muted)", padding: "2.5rem" }}>
+                    No overdue accounts on the roster.
+                  </td>
+                </tr>
               )}
-            </button>
-          </div>
+            </tbody>
+          </table>
         </div>
       </div>
 
